@@ -1,0 +1,36 @@
+modLoader="javafml"
+loaderVersion="${loader_version_range}"
+license="${mod_license}"
+
+[[mods]]
+modId="${mod_id}"
+version="${mod_version}"
+displayName="${mod_name}"
+authors="Citizen"
+description='''
+Le patron et le gérant d'une entreprise Citizen Economy peuvent aménager l'intérieur de leur bâtiment (poser, casser, utiliser des blocs), même dans une région WorldGuard.
+Mod serveur : rien à installer chez les joueurs (compatible joueurs console).
+'''
+# Mod serveur uniquement : un joueur sans le mod peut se connecter.
+displayTest="IGNORE_SERVER_VERSION"
+
+[[dependencies.${mod_id}]]
+    modId="neoforge"
+    type="required"
+    versionRange="[${neo_version},)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="minecraft"
+    type="required"
+    versionRange="${minecraft_version_range}"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="citizeneconomy"
+    type="optional"
+    versionRange="*"
+    ordering="AFTER"
+    side="BOTH"
