@@ -100,6 +100,7 @@ public final class PatronCommands {
         BlockPos at = p.blockPosition();
         send(c, title("Diagnostic Citizen Patron"));
         send(c, txt("Citizen Economy lisible : " + (Economy.available() ? "oui" : "NON (le rôle sera toujours 0)"), Economy.available() ? ChatFormatting.GREEN : ChatFormatting.RED));
+        send(c, txt("Port WorldGuard NeoForge : " + WgBridge.status(), ChatFormatting.GRAY));
         send(c, txt("WorldGuard / Bukkit : " + BukkitBridge.status(), ChatFormatting.GRAY));
         send(c, txt("Bâtiments enregistrés : " + ZoneStore.all().size() + " · dimension : " + dim + " · position : " + at.getX() + " " + at.getY() + " " + at.getZ(), ChatFormatting.GRAY));
         List<Zone> here = ZoneStore.at(dim, at.getX(), at.getY(), at.getZ());

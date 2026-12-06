@@ -31,6 +31,7 @@ public final class NeoEvents {
     @SubscribeEvent
     public static void onServerStarted(ServerStartedEvent e) {
         BukkitBridge.tryRegister();
+        WgBridge.tryRegister();
     }
 
     @SubscribeEvent

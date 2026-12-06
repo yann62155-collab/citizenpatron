@@ -30,6 +30,7 @@ Les zones sont enregistrées dans `world/citizenpatron/zones.json`.
 
 ## Comment il passe au-dessus de WorldGuard
 
+0. **Port NeoForge de WorldGuard (de.kuro.worldguard)** : accroché à `ProtectionDecisionEvent` (API publique du port) ; le refus est levé avant que WorldGuard annule l'action.
 1. **Serveur hybride (plugins Bukkit)** : écouteurs Bukkit en priorité `HIGHEST` (après WorldGuard) sur
    `BlockPlaceEvent`, `BlockBreakEvent`, `PlayerInteractEvent`, `PlayerBucketEmpty/FillEvent`. Si le bloc est dans
    le bâtiment du joueur, l'annulation de WorldGuard est levée.
