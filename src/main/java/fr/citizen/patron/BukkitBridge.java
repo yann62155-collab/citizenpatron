@@ -16,11 +16,16 @@ import java.util.function.Consumer;
  */
 final class BukkitBridge {
     private static boolean registered;
+    private static volatile String status = "pas encore initialisé";
+
+    /** État lisible des écouteurs Bukkit (pour /patron test). */
+    static String status() { return status; }
 
     static void tryRegister() {
         if (registered) return;
         ClassLoader cl = findBukkitLoader();
         if (cl == null) {
+            status = "aucun Bukkit détecté : seul le mode NeoForge est actif (si WorldGuard est un plugin, ce serveur ne l'expose pas)";
             CitizenPatron.LOGGER.info("Citizen Patron : pas de plugins Bukkit détectés, protection NeoForge uniquement.");
             return;
         }
@@ -29,6 +34,7 @@ final class BukkitBridge {
             Object pm = bukkit.getMethod("getPluginManager").invoke(null);
             Object plugin = pickPlugin(pm);
             if (plugin == null) {
+                status = "Bukkit présent mais aucun plugin actif pour accrocher les écouteurs";
                 CitizenPatron.LOGGER.warn("Citizen Patron : aucun plugin Bukkit actif pour accrocher l'écouteur (WorldGuard absent ?).");
                 return;
             }
@@ -47,9 +53,11 @@ final class BukkitBridge {
             n += hook(cl, register, pm, listener, highest, executorI, plugin, "org.bukkit.event.player.PlayerBucketEmptyEvent", BukkitBridge::onBucket);
             n += hook(cl, register, pm, listener, highest, executorI, plugin, "org.bukkit.event.player.PlayerBucketFillEvent", BukkitBridge::onBucket);
             registered = n > 0;
+            status = n + "/5 écouteur(s) Bukkit actifs via le plugin " + call(plugin, "getName");
             CitizenPatron.LOGGER.info("Citizen Patron : {} écouteur(s) Bukkit actifs (après WorldGuard), via le plugin {}.",
                     n, call(plugin, "getName"));
         } catch (Throwable t) {
+            status = "ERREUR d'accrochage Bukkit : " + t;
             CitizenPatron.LOGGER.error("Citizen Patron : impossible de s'accrocher aux événements Bukkit", t);
         }
     }
@@ -107,7 +115,8 @@ final class BukkitBridge {
         String action = String.valueOf(call(e, "getAction"));
         boolean right = "RIGHT_CLICK_BLOCK".equals(action), left = "LEFT_CLICK_BLOCK".equals(action);
         if (!right && !left) return;
-        boolean blocked = cancelled(e) || "DENY".equals(String.valueOf(call(e, "useItemInHand")));
+        boolean blocked = cancelled(e) || "DENY".equals(String.valueOf(call(e, "useItemInHand")))
+                || "DENY".equals(String.valueOf(call(e, "useInteractedBlock")));
         if (!blocked) return;
         Object player = call(e, "getPlayer");
         Object clicked = call(e, "getClickedBlock");

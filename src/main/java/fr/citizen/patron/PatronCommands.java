@@ -46,6 +46,7 @@ public final class PatronCommands {
         d.register(Commands.literal("patron")
                 .executes(PatronCommands::mine)
                 .then(Commands.literal("voir").executes(PatronCommands::see))
+                .then(Commands.literal("test").executes(PatronCommands::test))
                 .then(Commands.literal("pos1").requires(PatronCommands::admin).executes(c -> pos(c, true)))
                 .then(Commands.literal("pos2").requires(PatronCommands::admin).executes(c -> pos(c, false)))
                 .then(Commands.literal("creer").requires(PatronCommands::admin)
@@ -89,6 +90,31 @@ public final class PatronCommands {
         send(c, txt("Dans ces bâtiments tu peux poser, casser et utiliser les blocs. ", ChatFormatting.GRAY)
                 .append(button("[voir le contour]", "/patron voir", "Affiche le contour pendant 15 secondes")));
         return mine.size();
+    }
+
+    /** Diagnostic : pourquoi le joueur peut (ou non) aménager à l'endroit où il se trouve. */
+    private static int test(CommandContext<CommandSourceStack> c) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+        ServerPlayer p = c.getSource().getPlayerOrException();
+        Economy.forget(p.getUUID());
+        String dim = p.level().dimension().location().toString();
+        BlockPos at = p.blockPosition();
+        send(c, title("Diagnostic Citizen Patron"));
+        send(c, txt("Citizen Economy lisible : " + (Economy.available() ? "oui" : "NON (le rôle sera toujours 0)"), Economy.available() ? ChatFormatting.GREEN : ChatFormatting.RED));
+        send(c, txt("WorldGuard / Bukkit : " + BukkitBridge.status(), ChatFormatting.GRAY));
+        send(c, txt("Bâtiments enregistrés : " + ZoneStore.all().size() + " · dimension : " + dim + " · position : " + at.getX() + " " + at.getY() + " " + at.getZ(), ChatFormatting.GRAY));
+        List<Zone> here = ZoneStore.at(dim, at.getX(), at.getY(), at.getZ());
+        if (here.isEmpty()) {
+            send(c, txt("Tu n'es dans AUCUN bâtiment à cet endroit (vérifie avec /patron voir ; les bâtiments d'autres dimensions ne comptent pas).", ChatFormatting.RED));
+            return 0;
+        }
+        for (Zone z : here) {
+            int role = Economy.roleIn(p.getUUID(), z.company);
+            String r = role == Economy.OWNER ? "patron" : role == Economy.MANAGER ? "gérant" : role == Economy.EMPLOYEE ? "employé" : "AUCUN rôle (entreprise inactive, ou matricule différent)";
+            send(c, txt("• " + z.name + " → " + z.companyName + " (" + z.company + ") : ton rôle = " + r
+                    + " · employés autorisés = " + z.employees + " → " + (Access.allowed(p, z) ? "AUTORISÉ" : "refusé"),
+                    Access.allowed(p, z) ? ChatFormatting.GREEN : ChatFormatting.RED));
+        }
+        return here.size();
     }
 
     private static int see(CommandContext<CommandSourceStack> c) throws com.mojang.brigadier.exceptions.CommandSyntaxException {

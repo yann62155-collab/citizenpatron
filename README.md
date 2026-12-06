@@ -13,6 +13,7 @@ zone tracée par un admin ; partout ailleurs WorldGuard protège normalement.
 Joueurs :
 - `/patron` : tes bâtiments, et si tu es dedans
 - `/patron voir` : contour doré de tes bâtiments pendant 15 s
+- `/patron test` : diagnostic (Economy lisible ? WorldGuard accroché ? ton rôle dans le bâtiment où tu es)
 
 Admins (OP niveau 2) :
 - Sélection de l'intérieur : **WorldEdit** (`//wand`, `//pos1`, `//pos2`, `//expand`…, plugin Bukkit ou mod NeoForge,
