@@ -80,7 +80,11 @@ public final class NeoEvents {
         boolean blocked = e.isCanceled() || e.getUseBlock() == TriState.FALSE || e.getUseItem() == TriState.FALSE;
         if (!blocked) return;
         BlockPos pos = e.getPos();
-        if (can(sp, pos)) {
+        if (Access.freeUse(e.getLevel(), pos)) {
+            e.setCanceled(false);
+            e.setUseBlock(TriState.DEFAULT);
+            e.setUseItem(TriState.DEFAULT);
+        } else if (can(sp, pos)) {
             e.setCanceled(false);
             e.setUseBlock(TriState.DEFAULT);
             e.setUseItem(TriState.DEFAULT);

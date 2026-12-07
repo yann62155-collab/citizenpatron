@@ -56,9 +56,12 @@ final class WgBridge {
     private static void onDecision(Object e) {
         try {
             if (Boolean.TRUE.equals(call(e, "isAllowed"))) return;
-            if (!BLOCK_ACTIONS.contains(String.valueOf(call(e, "getAction")))) return;
+            String action = String.valueOf(call(e, "getAction"));
+            if (!BLOCK_ACTIONS.contains(action)) return;
             if (!(call(e, "getActor") instanceof ServerPlayer sp) || !(call(e, "getPos") instanceof BlockPos pos)) return;
-            if (!Access.canBuild(sp, pos.getX(), pos.getY(), pos.getZ())) return;
+            boolean use = action.equals("USE") || action.equals("INVENTORY") || action.equals("ITEM_ON_BLOCK");
+            boolean free = use && call(e, "getLevel") instanceof net.minecraft.world.level.Level lv && Access.freeUse(lv, pos);
+            if (!free && !Access.canBuild(sp, pos.getX(), pos.getY(), pos.getZ())) return;
             e.getClass().getMethod("setAllowed", boolean.class).invoke(e, true);
             overrides++;
         } catch (Throwable t) {
